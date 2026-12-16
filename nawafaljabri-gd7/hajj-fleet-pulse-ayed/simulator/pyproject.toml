@@ -1,0 +1,28 @@
+[project]
+name = "busim"
+version = "1.0.0"
+description = "Hajj Fleet Pulse: a bus-position simulator that streams GPS positions over WebSocket (CEN2901 data engineering project)"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.29",
+  "pydantic>=2.6",
+  "shapely>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "websockets>=12"]
+tools = ["httpx>=0.27", "websockets>=12"]
+
+[project.scripts]
+busim = "busim.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["busim*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

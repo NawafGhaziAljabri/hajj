@@ -1,0 +1,113 @@
+// ER diagram of the reference model (sql/ddl/02_ref.sql) plus the silver/mob tables that use it.
+// Render: dot -Tpng docs/er_diagram.dot -o docs/er_diagram.png   (and -Tsvg)
+digraph ER {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.35, ranksep=0.9, label="Hajj Fleet Pulse - reference model (3NF)", labelloc=t, fontsize=18];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555", arrowhead=crow, arrowtail=tee, dir=both];
+
+  company [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1f4e79"><font color="white"><b>ref.company</b></font></td></tr>
+    <tr><td align="left"><u>company_id</u> PK</td></tr>
+    <tr><td align="left">company_name UNIQUE NOT NULL</td></tr></table>>];
+
+  office [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1f4e79"><font color="white"><b>ref.office</b></font></td></tr>
+    <tr><td align="left"><u>office_id</u> PK</td></tr>
+    <tr><td align="left">company_id FK NOT NULL</td></tr>
+    <tr><td align="left">office_number CHECK digits</td></tr>
+    <tr><td align="left">UNIQUE (company_id, office_number)</td></tr></table>>];
+
+  carrier [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1f4e79"><font color="white"><b>ref.carrier</b></font></td></tr>
+    <tr><td align="left"><u>carrier_id</u> PK</td></tr>
+    <tr><td align="left">carrier_code UNIQUE</td></tr>
+    <tr><td align="left">carrier_name UNIQUE</td></tr></table>>];
+
+  bus_category [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1f4e79"><font color="white"><b>ref.bus_category</b></font></td></tr>
+    <tr><td align="left"><u>category_id</u> PK</td></tr>
+    <tr><td align="left">category_name UNIQUE</td></tr></table>>];
+
+  bus [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1f4e79"><font color="white"><b>ref.bus</b></font></td></tr>
+    <tr><td align="left"><u>b_id</u> PK CHECK &gt; 0</td></tr>
+    <tr><td align="left">plate UNIQUE</td></tr>
+    <tr><td align="left">company_id FK (service company)</td></tr>
+    <tr><td align="left">carrier_id FK</td></tr>
+    <tr><td align="left">category_id FK</td></tr>
+    <tr><td align="left">seats CHECK 1-120</td></tr></table>>];
+
+  plan_type [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1f4e79"><font color="white"><b>ref.plan_type</b></font></td></tr>
+    <tr><td align="left"><u>plan_type_id</u> PK</td></tr>
+    <tr><td align="left">plan_type_name UNIQUE</td></tr></table>>];
+
+  phase [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1f4e79"><font color="white"><b>ref.phase</b></font></td></tr>
+    <tr><td align="left"><u>phase_id</u> PK</td></tr>
+    <tr><td align="left">phase_name UNIQUE</td></tr></table>>];
+
+  transport_type [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1f4e79"><font color="white"><b>ref.transport_type</b></font></td></tr>
+    <tr><td align="left"><u>transport_type_id</u> PK</td></tr>
+    <tr><td align="left">transport_type_name UNIQUE</td></tr>
+    <tr><td align="left">trips_per_bus CHECK &gt;= 1</td></tr></table>>];
+
+  plan [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1f4e79"><font color="white"><b>ref.plan</b></font></td></tr>
+    <tr><td align="left"><u>plan_id</u> uuid PK</td></tr>
+    <tr><td align="left">office_id FK</td></tr>
+    <tr><td align="left">plan_type_id FK</td></tr>
+    <tr><td align="left">phase_id FK</td></tr>
+    <tr><td align="left">transport_type_id FK</td></tr>
+    <tr><td align="left">number_of_buses CHECK &gt; 0</td></tr>
+    <tr><td align="left">allocated_haj CHECK &gt;= 0</td></tr>
+    <tr><td align="left">start/end time + hijri day</td></tr>
+    <tr><td align="left">path_geom, internal_path (4326)</td></tr>
+    <tr><td align="left">path_utm, internal_path_utm (32637)</td></tr>
+    <tr><td align="left">updated_at</td></tr></table>>];
+
+  zone [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#1f4e79"><font color="white"><b>ref.zone</b></font></td></tr>
+    <tr><td align="left"><u>zone_id</u> PK</td></tr>
+    <tr><td align="left">zone_type CHECK parking|pickup|entrance|dropoff</td></tr>
+    <tr><td align="left">zone_name</td></tr>
+    <tr><td align="left">geom (4326), key_point (4326)</td></tr>
+    <tr><td align="left">geom_utm, key_point_utm (32637), GiST</td></tr>
+    <tr><td align="left">UNIQUE (zone_type, geom_hash)</td></tr>
+    <tr><td align="left">CHECK ST_Covers(geom_utm, key_point_utm)</td></tr></table>>];
+
+  plan_zone [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#2e75b6"><font color="white"><b>ref.plan_zone</b></font></td></tr>
+    <tr><td align="left"><u>plan_id</u> FK, <u>role</u> PK</td></tr>
+    <tr><td align="left">role CHECK get_parking|pickup|entrance|dropoff|set_parking</td></tr>
+    <tr><td align="left">zone_id FK</td></tr></table>>];
+
+  bus_plan [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#2e75b6"><font color="white"><b>ref.bus_plan</b></font></td></tr>
+    <tr><td align="left"><u>b_id</u> PK FK</td></tr>
+    <tr><td align="left">plan_id FK</td></tr>
+    <tr><td align="left">bus_index, UNIQUE (plan_id, bus_index)</td></tr>
+    <tr><td align="left">trips CHECK &gt;= 1</td></tr></table>>];
+
+  silver [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+    <tr><td bgcolor="#7f7f7f"><font color="white"><b>silver.position</b></font></td></tr>
+    <tr><td align="left"><u>position_id</u> PK</td></tr>
+    <tr><td align="left">b_id FK, run_no, sim_ts</td></tr>
+    <tr><td align="left">UNIQUE (b_id, run_no, sim_ts)</td></tr>
+    <tr><td align="left">geom, sp, ang, lag_ms ...</td></tr></table>>];
+
+  company -> office      [label="1 : N"];
+  company -> bus         [label="1 : N"];
+  carrier -> bus         [label="1 : N"];
+  bus_category -> bus    [label="1 : N"];
+  office -> plan         [label="1 : N"];
+  plan_type -> plan      [label="1 : N"];
+  phase -> plan          [label="1 : N"];
+  transport_type -> plan [label="1 : N"];
+  plan -> plan_zone      [label="1 : N"];
+  zone -> plan_zone      [label="1 : N"];
+  plan -> bus_plan       [label="1 : N"];
+  bus -> bus_plan        [label="1 : 1", arrowhead=tee];
+  bus -> silver          [label="1 : N", style=dashed];
+}

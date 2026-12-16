@@ -1,0 +1,45 @@
+# Hajj Fleet Pulse — simulator + PostgreSQL/PostGIS/MobilityDB
+#   docker compose up -d --build
+#   curl localhost:8080/status
+#   psql postgresql://student:student@localhost:5432/transit
+services:
+  sim:
+    build: ./simulator
+    image: hajj-fleet-pulse-sim:1.0.0
+    restart: unless-stopped
+    environment:
+      SIM_CONFIG_FILE: ${SIM_CONFIG_FILE:-}
+      # Uncomment / set in .env to change behaviour (see README.md)
+      SIM_SPEED_FACTOR: ${SIM_SPEED_FACTOR:-10}
+      SIM_AUTOSTART: ${SIM_AUTOSTART:-true}   # the feed runs once; false = wait for POST /simulator/start
+      REPORT_MEAN_SEC: ${REPORT_MEAN_SEC:-5}
+      REPORT_SEED: ${REPORT_SEED:-2901}
+      API_TOKEN: ${API_TOKEN:-}      # read access (REST GETs + stream); empty = open
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}  # write access (PUT /config, /simulator/*, /data/reload)
+      FAULTS_LOG: /logs/faults.jsonl
+    volumes:
+      - ./data:/data:ro
+      - ./logs:/logs
+      - ./simulator/config.example.json:/config/course.json:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  db:
+    # PostgreSQL 17 + PostGIS 3.5 + MobilityDB 1.3 (amd64 image; runs emulated on Apple Silicon)
+    image: mobilitydb/mobilitydb:17-3.5-1.3
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: student
+      POSTGRES_DB: transit
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/00-init.sql:/docker-entrypoint-initdb.d/99-course-init.sql:ro
+      - ./data:/data:ro
+      - ./sql:/sql:ro          # our SQL files, so psql inside the container can run them
+    ports:
+      - "127.0.0.1:5432:5432"
+
+volumes:
+  pgdata:

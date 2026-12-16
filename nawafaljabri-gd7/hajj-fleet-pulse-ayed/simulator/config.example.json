@@ -1,0 +1,36 @@
+{
+  "server": { "port": 8080, "api_token": null, "dt_lag_ms": 500 },
+  "dwell": { "boarding_sec": 60, "entrance_in_sec": 30, "entrance_out_sec": 15, "dropoff_sec": 60 },
+  "departure": { "mode": "dynamic", "headway_sec": 30, "spread_min": 15 },
+  "simulation": {
+    "speed_factor": 10,
+    "avg_speed_kmh": 25,
+    "autostart": true,
+    "filter": { "companies": [], "plan_types": [], "transport_types": [], "plan_ids": [] }
+  },
+  "noise": { "off_route_fraction": 0.1, "off_route_m": 80, "off_route_window": 0.05 },
+  "deviations": {
+    "enabled": true, "seed": 2901,
+    "no_show_rate": 0.02, "late_departure_rate": 0.06, "late_departure_min": 20, "late_departure_max": 150,
+    "skipped_trip_rate": 0.08, "wrong_entrance_rate": 0.1, "speed_spread": 0.08,
+    "congestion_radius_m": 1500, "congestion_capacity": 40, "congestion_min_rate": 0.2
+  },
+  "reporting": { "distribution": "poisson-gap", "mean_sec": 5, "seed": 2901 },
+  "faults": {
+    "seed": 2901,
+    "log_file": "/logs/faults.jsonl",
+    "duplicate_rate": 0.01,
+    "out_of_order_rate": 0.01,
+    "late_rate": 0.002,
+    "late_max_sec": 300,
+    "gps_jump_rate": 0.002,
+    "gps_jump_km": 5,
+    "null_field_rate": 0.002,
+    "zero_island_rate": 0.001,
+    "dropout_rate": 0.0005,
+    "dropout_sec": 120,
+    "clock_skew_buses": 5,
+    "clock_skew_sec": 90,
+    "unknown_bus_rate": 0.001
+  }
+}
